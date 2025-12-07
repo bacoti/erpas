@@ -1,0 +1,36 @@
+{
+    # Global options
+    auto_https off
+    admin off
+    persist_config off
+}
+
+# Listen on port 8000
+:8000 {
+    # Set root directory
+    root * /app/public
+
+    # Enable FrankenPHP
+    php_server
+
+    # Enable Zstandard and Gzip compression
+    encode zstd gzip
+
+    # Log to stdout
+    log {
+        output stdout
+        format console
+        level INFO
+    }
+
+    # Handle Laravel routes
+    @notStatic {
+        not file
+        path_regexp ^/(.*)$
+    }
+    
+    rewrite @notStatic /index.php?{query}
+
+    # Serve static files
+    file_server
+}
